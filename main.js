@@ -47,6 +47,10 @@ const HUNGER_CYCLE_HOURS = 6     // полный цикл голода 100% -> 0
 const YEAR_HOURS = 12            // 1 год жизни Claw'd = 12 реальных часов
 const CRITICAL_MINUTES = 30      // льготный таймер критического голода
 
+// Автономное поведение питомца (зев, сон, простой) между прогулками
+let nextModeSwitch = 2000 + Math.random() * 4000   // когда попробовать сменить режим
+let modeUntil = 0                                  // до какого момента текущий не-ходячий режим
+
 const DEFAULT_STATE = {
   pet: {
     birthTimestamp: Date.now(),
@@ -476,6 +480,24 @@ function startTicker() {
       saveState(st)
       broadcast(st)
     } else {
+      const now = Date.now()
+      // автономное поведение: зевота, сон, простой между прогулками
+      if (st.pet.mode === 'walking' && now >= nextModeSwitch) {
+        const r = Math.random()
+        if (r < 0.14) {
+          st.pet.mode = 'sleeping'
+          modeUntil = now + 7000 + Math.random() * 13000
+        } else if (r < 0.32) {
+          st.pet.mode = 'yawning'
+          modeUntil = now + 2200
+        } else {
+          st.pet.mode = 'idle'
+          modeUntil = now + 1500 + Math.random() * 3500
+        }
+        nextModeSwitch = modeUntil + 2500 + Math.random() * 4500
+      } else if (st.pet.mode !== 'walking' && st.pet.mode !== 'eating' && st.pet.mode !== 'happy' && st.pet.mode !== 'critical' && now >= modeUntil) {
+        st.pet.mode = 'walking'
+      }
       saveState(st)
       broadcast(st)
     }
