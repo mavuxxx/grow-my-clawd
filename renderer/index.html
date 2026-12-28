@@ -9,6 +9,7 @@
 <body>
 <div id="drop-hint">Перетащите файл на Claw'd, чтобы покормить</div>
 
+<!-- ------------ питомец Claw'd ------------ -->
 <div class="pet" id="pet">
   <div class="face" id="face">
     <div class="eye eye-l" id="eyeL"><div class="pupil"></div></div>
@@ -36,6 +37,28 @@
   <div class="zzz" id="zzz"><div class="z z1">Z</div><div class="z z2">z</div><div class="z z3">z</div></div>
   <div class="accessories" id="accessories"></div>
   <div class="stroke-hint" id="strokeHint">+ погладил</div>
+</div>
+
+<!-- ------------ компактный HUD-виджети (появление по наведению / ПКМ) ------------ -->
+<div class="hud-widget" id="hud" style="display:none;">
+  <div class="hud-title">Claw'd</div>
+  <div class="hud-line">
+    <span class="hud-label">Сытость</span>
+    <div class="hud-bar"><div class="hud-fill" id="hudFill"></div></div>
+    <span class="hud-value" id="hudFullness">100%</span>
+  </div>
+  <div class="hud-line">
+    <span class="hud-label">Возраст</span>
+    <span class="hud-value" id="hudAge">0 лет</span>
+  </div>
+  <div class="hud-actions">
+    <button id="hudBtnStomach">Желудок</button>
+    <button id="hudBtnHide">Скрыть</button>
+  </div>
+  <div id="hudCritical" class="hud-critical hidden">
+    <div>&#9888; КРИТИЧЕСКИЙ ГОЛОД</div>
+    <div id="hudCriticalTime">Кормите до сброса: <span id="hudCriticalTimeVal">30:00</span></div>
+  </div>
 </div>
 
 <script src="app.js"></script>

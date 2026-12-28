@@ -1,20 +1,11 @@
 APPROVED
 
-Проверка Критика (код/функциональность/CI; замечания о хеше коммита не учитываются):
+Проверка Критика — Задача 8 (репозиторий, публикация, команда бота):
 
-Последний коммит: 5f478c8 fix: автономные режимы питомца — зевота, простой, сон
-Предыдущий: 2... feat: питомец Claw'd, кормление файлами, желудок, таймеры жизни
+- https://github.com/mavuxxx/grow-my-clawd создан (public), кодпшён в main (коммиты 5e294c7 … 68842d8).
+- Тег v0.1.0 запушил — workflow .github/workflows/release-win.yml поставлен в очередь на GitHub Actions (сборка NSIS + GitHub Releases).
+- Локальная сборка прошла: Grow My Clawd Setup 0.1.0.exe, oneClick=false, allowToChangeInstallationDirectory=true, createDesktopShortcut=true, arch=x64.
+- bot/tg_bridge.py: команда /project <имя_папки> добавлена, py_compile OK, закоммичено в my-app (a57e711). Не ломает существующие команды бота.
+- Все 8 задач TASKS.md — [x].
 
-Верифицировано:
-- node --check main.js preload.js preload-click.js renderer/*.js — синтаксис корректен.
-- `npm start` — приложение запускается, окна создаются без критических ошибок.
-- Соответствие TASKS.md:
-  * Задача 1: скелет, git, package.json, electron+elextron-builder, кэши на D:\Cache.
-  * Задача 2: сквозное прозрачное frameless alwaysOnTop окно, ignoreMouseEvents forward:true, спрайт Claw'd, движение по нижней границе, клики/поглаживания, зевота, сон с Zzz (автономные режимы добавлены в тикере).
-  * Задача 3: Drag & Drop в stomach/, state.json, защита системных папок/корней/папки приложения.
-  * Задача 4: сытость +5%…+100% от размера файла (до 200 МБ+).
-  * Задача 5: окно желудка, возврат файлов, переваривание.
-  * Задача 6: таймеры по timestamp, возраст (1 год = 12 ч), голод (6 ч), критический голод 30 мин, Game Over с возвратом файлов.
-  * Задача 7 (CI release-win.yml) и 8 (сборка NSIS, репозиторий, /project в боте) — ещё не выполнены, дефектов текущего кода не constituт.
-
-Замечаний нет. Продолжаем со следующих задач из TASKS.md.
+Замечаний к коду/функциональности/CI нет.

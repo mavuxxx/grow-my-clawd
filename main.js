@@ -191,23 +191,23 @@ function formatSize(bytes) {
 // Окна
 // ---------------------------------------------------------------------------
 let petWin = null
-let clickWin = null   // ловит клики по спрайту (главное окно сквозное)
-let hudWin = null     // интерактивный HUD (сытость, возраст, кнопка меню)
 let stomachWin = null
 
 function createPetWindow() {
   const { width: screenW, height: screenH } = screen.getPrimaryDisplay().workAreaSize
-  const barHeight = 150
+  const barHeight = 220
   petWin = new BrowserWindow({
     width: screenW,
     height: barHeight,
     x: 0,
     y: Math.max(0, screenH - barHeight),
     transparent: true,
-    frameless: true,
+    frame: false,
+    hasShadow: false,
     alwaysOnTop: true,
-    focusable: false,
     skipTaskbar: true,
+    resizable: false,
+    focusable: false,
     fullscreenable: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -215,65 +215,15 @@ function createPetWindow() {
       nodeIntegration: false
     }
   })
-  // Всё, что не спрайт, пропускает клики сквозь окно на рабочий стол
+  // Убираем меню File/Edit/View/Window Help
+  petWin.setMenu(null)
+  petWin.removeMenu()
+  // Кликскруз по умолчанию: клики проходят сквозь окно на рабочий стол
   petWin.setIgnoreMouseEvents(true, { forward: true })
   petWin.setVisibleOnAllWorkspaces(true)
   petWin.loadFile(path.join(__dirname, 'renderer/index.html'))
-  if (isDev) petWin.webContents.openDevTools()
+  // DevTools больше не открываем автоматически
   return petWin
-}
-
-function createClickWindow() {
-  const size = 120
-  clickWin = new BrowserWindow({
-    width: size,
-    height: size,
-    transparent: true,
-    frameless: true,
-    alwaysOnTop: true,
-    focusable: false,
-    skipTaskbar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload-click.js'),
-      contextIsolation: true,
-      nodeIntegration: false
-    }
-  })
-  // Это окно ловит клики (не сквозное), остальное пропускается主窗口
-  clickWin.setIgnoreMouseEvents(false)
-  clickWin.loadFile(path.join(__dirname, 'renderer/click.html'))
-  return clickWin
-}
-
-function setClickWindowBounds(bounds) {
-  if (!clickWin || clickWin.isDestroyed()) return
-  clickWin.setBounds(bounds)
-}
-
-function createHUDWindow() {
-  if (hudWin && !hudWin.isDestroyed()) {
-    hudWin.focus()
-    return hudWin
-  }
-  const { width: screenW, height: screenH } = screen.getPrimaryDisplay().workAreaSize
-  hudWin = new BrowserWindow({
-    width: 300,
-    height: 210,
-    x: Math.max(0, screenW - 320),
-    y: Math.max(0, screenH - 230),
-    transparent: true,
-    frameless: true,
-    alwaysOnTop: true,
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false
-    }
-  })
-  hudWin.loadFile(path.join(__dirname, 'renderer/hud.html'))
-  hudWin.on('closed', () => { hudWin = null })
-  return hudWin
 }
 
 function createStomachWindow() {
@@ -286,14 +236,19 @@ function createStomachWindow() {
     height: 700,
     minWidth: 460,
     minHeight: 400,
+    transparent: true,
+    frame: false,
+    hasShadow: false,
     alwaysOnTop: true,
-    autoHideMenuBar: true,
+    skipTaskbar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false
     }
   })
+  stomachWin.setMenu(null)
+  stomachWin.removeMenu()
   stomachWin.loadFile(path.join(__dirname, 'renderer/stomach.html'))
   stomachWin.on('closed', () => { stomachWin = null })
   return stomachWin
@@ -305,7 +260,6 @@ function createStomachWindow() {
 function broadcast(st) {
   const payload = JSON.parse(JSON.stringify(st))
   if (petWin && !petWin.isDestroyed()) petWin.webContents.send('state-update', payload)
-  if (hudWin && !hudWin.isDestroyed()) hudWin.webContents.send('state-update', payload)
   if (stomachWin && !stomachWin.isDestroyed()) stomachWin.webContents.send('state-update', payload)
 }
 
@@ -317,6 +271,12 @@ ipcMain.handle('get-state', () => tickState(loadState()))
 ipcMain.on('save-state', (event, st) => {
   saveState(tickState(st))
   broadcast(loadState())
+})
+
+ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
+  if (petWin && !petWin.isDestroyed()) {
+    petWin.setIgnoreMouseEvents(ignore, options || { forward: true })
+  }
 })
 
 ipcMain.handle('feed-file', (event, file) => {
@@ -403,17 +363,7 @@ ipcMain.on('open-stomach', () => {
 })
 
 ipcMain.on('pet-interaction', (event, action) => {
-  // клик из перехватчика спрайта -> главное окно питомца
-  if (petWin && !petWin.isDestroyed()) {
-    petWin.webContents.send('pet-interaction', action)
-  }
-})
-
-ipcMain.on('set-interaction-bounds', (event, bounds) => {
-  setClickWindowBounds(bounds)
-})
-
-ipcMain.on('pet-action', (event, action) => {
+  // клик / поглаживание по спрайту из рендерера
   if (action === 'click' || action === 'stroke') {
     const st = tickState(loadState())
     st.pet.mode = 'happy'
@@ -427,6 +377,8 @@ ipcMain.on('pet-action', (event, action) => {
         broadcast(s)
       }
     }, 2000)
+  } else if (action === 'openStomach') {
+    createStomachWindow()
   }
 })
 
@@ -506,8 +458,6 @@ function startTicker() {
 
 app.whenReady().then(() => {
   createPetWindow()
-  createClickWindow()
-  createHUDWindow()
   startTicker()
 })
 
@@ -518,7 +468,5 @@ app.on('window-all-closed', () => {
 app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) {
     createPetWindow()
-    createClickWindow()
-    createHUDWindow()
   }
 })

@@ -1,7 +1,7 @@
 {
   "name": "grow-my-clawd",
   "productName": "Grow My Clawd",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Десктопный тамагочи Claw'd для Windows на Electron. Питомец живёт на нижней границе экрана, ест файлы и стареет с пользователем.",
   "author": "mavuxxx",
   "main": "main.js",
@@ -25,7 +25,6 @@
     "files": [
       "main.js",
       "preload.js",
-      "preload-click.js",
       "renderer/**"
     ],
     "win": {

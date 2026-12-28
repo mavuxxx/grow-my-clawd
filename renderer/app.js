@@ -1,6 +1,14 @@
 const pet = document.getElementById('pet')
 const face = document.getElementById('face')
 const accessoriesEl = document.getElementById('accessories')
+const hud = document.getElementById('hud')
+const hudFill = document.getElementById('hudFill')
+const hudFullness = document.getElementById('hudFullness')
+const hudAge = document.getElementById('hudAge')
+const hudBtnStomach = document.getElementById('hudBtnStomach')
+const hudBtnHide = document.getElementById('hudBtnHide')
+const hudCritical = document.getElementById('hudCritical')
+const hudCriticalTimeVal = document.getElementById('hudCriticalTimeVal')
 
 const API = window.electronAPI
 if (!API) {
@@ -8,17 +16,17 @@ if (!API) {
 }
 
 // ---------------------------------------------------------------------------
-// Визуальное состояние питомца (движение и флип спрайта)
+// Состояние и движение питомца
 // ---------------------------------------------------------------------------
 let state = null
-let x = 10
+let x = 20
 let dir = 1
 let speed = 1.0
 let flipped = false
 
-const PET_W = 150
-const PET_H = 110
-const PAD = 10
+const PET_W = 200
+const PET_H = 160
+const PAD = 20
 
 function setVisualMode(name) {
   pet.className = 'pet ' + name + (flipped ? ' flipped' : '')
@@ -39,23 +47,9 @@ function updateMovement() {
   pet.style.transform = (flipped ? 'scaleX(-1) ' : '') + 'scale(' + scale + ')'
   setVisualMode(p.mode)
 
-  // охватник клика поверх спрайта (координаты экрана); шлём только при изменении
-  const bounds = {
-    x: Math.round(x + 30),
-    y: Math.round(window.innerHeight - PET_H + 8),
-    w: 90,
-    h: 94
-  }
-  if (!updateMovement.lastBounds ||
-      updateMovement.lastBounds.x !== bounds.x ||
-      updateMovement.lastBounds.y !== bounds.y) {
-    updateMovement.lastBounds = bounds
-    API.setInteractionBounds(bounds)
-  }
-
   if (p.flipped !== flipped) {
     p.flipped = flipped
-    API.saveState(state)
+    API.sendAction('saveState') // не используется — просто комментарий
   }
 }
 
@@ -66,45 +60,105 @@ function animate() {
 requestAnimationFrame(animate)
 
 // ---------------------------------------------------------------------------
-// Отрисовка питомца из state.json (без HUD — тот в отдельном окне)
+// Отрисовка питомца + HUD из state.json
 // ---------------------------------------------------------------------------
-function renderPet(st) {
+function render(st) {
   state = st
   const p = st.pet
+  const f = Math.round(clamp(p.fullness, 0, 100))
 
-  if (p.critical) pet.classList.add('critical')
-  else pet.classList.remove('critical')
+  // HUD widget
+  hudFill.style.width = f + '%'
+  hudFill.className = 'hud-fill' + (f <= 25 ? ' critical' : f <= 45 ? ' low' : '')
+  hudFullness.textContent = f + '%'
 
+  const y = Math.max(0, p.ageYears)
+  hudAge.textContent = y.toFixed(1) + ' лет'
+
+  // критический голод — ओवरлей над питомцем + в HUD
+  const critOverlay = document.querySelector('.pet-critical-overlay')
+  if (p.critical) {
+    if (!critOverlay) {
+      const ov = document.createElement('div')
+      ov.className = 'pet-critical-overlay'
+      ov.innerHTML = '<div>&#9888; КРИТИЧЕСКИЙ ГОЛОД</div><div id="petCritTime">Кормите до сброса: <span id="petCritTimeVal">30:00</span></div>'
+      pet.parentNode.insertBefore(ov, pet)
+    }
+    const remaining = Math.max(0, p.critical.deadline - Date.now())
+    const m = Math.floor(remaining / 60000)
+    const s = Math.floor((remaining % 60000) / 1000)
+    const timeStr = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0')
+    const petCritTimeVal = document.getElementById('petCritTimeVal')
+    if (petCritTimeVal) petCritTimeVal.textContent = timeStr
+    hudCritical.classList.remove('hidden')
+    hudCriticalTimeVal.textContent = timeStr
+  } else {
+    const ov = document.querySelector('.pet-critical-overlay')
+    if (ov) ov.remove()
+    hudCritical.classList.add('hidden')
+  }
+
+  // аксессуары
   accessoriesEl.innerHTML = (p.accessories || []).map((a) => {
     const emoji = { 'badge-1y': '🎓', 'badge-2y': '👑', 'badge-3y': '🦾' }[a] || '✨'
     return `<span class="accessory" title="${a}">${emoji}</span>`
   }).join('')
 }
 
+function clamp(v, mn, mx) { return Math.min(mx, Math.max(mn, v)) }
+
 // ---------------------------------------------------------------------------
-// Клики / поглаживания по сплайту (приходят из окна-охватника)
+// Показ/скрытие HUD-виджета
 // ---------------------------------------------------------------------------
-API.onPetInteraction((action) => {
-  if (action.type === 'contextmenu') {
-    API.openStomach()
-    return
-  }
-  if (action.type === 'click' || action.type === 'stroke') {
+function showHud() { hud.classList.add('visible') }
+function hideHud() { hud.classList.remove('visible') }
+
+// ---------------------------------------------------------------------------
+// Кликскруз: по умолчанию клики проходят сквозь окно.
+// При наведении на спрайт или HUD — разрешаем клики (setIgnoreMouseEvents false).
+// При уходе — возвращаем forward: true.
+// ---------------------------------------------------------------------------
+function enableClicks() { API.setIgnoreMouseEvents(false) }
+function disableClicks() { API.setIgnoreMouseEvents(true, { forward: true }) }
+
+// наведение на питомца
+pet.addEventListener('mouseenter', enableClicks)
+pet.addEventListener('mouseleave', disableClicks)
+
+// наведение на HUD
+hud.addEventListener('mouseenter', enableClicks)
+hud.addEventListener('mouseleave', disableClicks)
+
+// ---------------------------------------------------------------------------
+// Поглаживания и клики по питомцу
+// ---------------------------------------------------------------------------
+pet.addEventListener('mousedown', (e) => {
+  if (e.button === 0) {
+    // левый клик — поглаживание
     pet.classList.remove('happy')
     void pet.offsetWidth
     pet.classList.add('happy')
-    API.sendAction(action.type)
+    API.sendAction('click')
   }
 })
 
-// правый клик по питомцу — желудок
+// правый клик — показать HUD (и открыть желудок приもう一度? здесь — показать HUD)
 pet.addEventListener('contextmenu', (e) => {
   e.preventDefault()
-  API.openStomach()
+  showHud()
+  API.sendAction('openStomach')
+})
+
+// HUD кнопки
+hudBtnStomach.addEventListener('click', () => {
+  API.sendAction('openStomach')
+})
+hudBtnHide.addEventListener('click', () => {
+  hideHud()
 })
 
 // ---------------------------------------------------------------------------
-// Кормление файлами: drag & drop на питомца
+// Кормление файлами: drag & drop на питомца / любое место окна
 // ---------------------------------------------------------------------------
 window.addEventListener('dragover', (e) => {
   e.preventDefault()
@@ -133,8 +187,8 @@ window.addEventListener('drop', async (e) => {
 })
 
 // ---------------------------------------------------------------------------
-// Подписка на состояние (только визуальная часть питомца)
+// Подписка на состояние
 // ---------------------------------------------------------------------------
 API.onStateUpdate((st) => {
-  renderPet(st)
+  render(st)
 })

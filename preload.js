@@ -10,10 +10,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     const sub = ipcRenderer.on('state-update', (_, st) => cb(st))
     return () => sub.remove()
   },
-  onPetInteraction: (cb) => {
-    const sub = ipcRenderer.on('pet-interaction', (_, action) => cb(action))
-    return () => sub.remove()
-  },
-  sendAction: (action) => ipcRenderer.send('pet-action', action),
-  setInteractionBounds: (bounds) => ipcRenderer.send('set-interaction-bounds', bounds)
+  sendAction: (action) => ipcRenderer.send('pet-interaction', action),
+  setIgnoreMouseEvents: (ignore, options) => ipcRenderer.send('set-ignore-mouse-events', ignore, options)
 })
