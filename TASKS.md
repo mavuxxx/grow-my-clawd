@@ -2,7 +2,7 @@
 
 ## Задачи
 
-- [ ] Задача 1: Инициализация проекта (папка на D:, git, package.json, electron, кэши npm/electron/electron-builder → D:\Cache)
+- [x] Задача 1: Инициализация проекта (папка на D:, git, package.json, electron, кэши npm/electron/electron-builder → D:\Cache)
 - [x] Задача 2: Главное окно и питомец Claw'd (прозрачное frameless alwaysOnTop, ignoreMouseEvents forward:true, хождение по нижней границе экрана, клики/поглаживания, зевота, сон с Zzz)
 - [x] Задача 3: Кормление файлами (Drag & Drop на питомца, рот открывается, файл → stomach/, state.json, запрет системных папок/корней дисков/папки приложения)
 - [x] Задача 4: Вес и сытость (+5% за мелкие файлы до +100% за файлы от 200 МБ и выше)
