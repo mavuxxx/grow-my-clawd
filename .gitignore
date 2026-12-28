@@ -3,7 +3,7 @@ dist/
 build/
 *.log
 .env
-.state.json
+state.json
 stomach/
 .DS_Store
 Thumbs.db

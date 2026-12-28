@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grow My Clawd</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="drop-hint">Перетащите файл на Claw'd, чтобы покормить</div>
+
+<div class="pet" id="pet">
+  <div class="face" id="face">
+    <div class="eye eye-l" id="eyeL"><div class="pupil"></div></div>
+    <div class="eye eye-r" id="eyeR"><div class="pupil"></div></div>
+    <div class="blush blush-l"></div>
+    <div class="blush blush-r"></div>
+    <div class="mouth" id="mouth">
+      <div class="lip lip-top"></div>
+      <div class="lip lip-bottom"></div>
+      <div class="tongue" id="tongue"></div>
+    </div>
+  </div>
+  <div class="claw claw-l" id="clawL"></div>
+  <div class="body">
+    <div class="seg seg-1"></div>
+    <div class="seg seg-2"></div>
+    <div class="seg seg-3"></div>
+  </div>
+  <div class="claw claw-r" id="clawR"></div>
+  <div class="legs">
+    <div class="leg leg-l"></div>
+    <div class="leg leg-r"></div>
+  </div>
+  <div class="tail"></div>
+  <div class="zzz" id="zzz"><div class="z z1">Z</div><div class="z z2">z</div><div class="z z3">z</div></div>
+  <div class="accessories" id="accessories"></div>
+  <div class="stroke-hint" id="strokeHint">+ погладил</div>
+</div>
+
+<div class="hud">
+  <div class="fullness-wrap">
+    <label class="fullness-label">Сытость</label>
+    <div class="fullness-bar"><div class="fill" id="fill"></div></div>
+    <span class="fullness-value" id="fullnessValue">100%</span>
+  </div>
+  <div class="age-wrap">
+    <label class="age-label">Возраст Claw'd</label>
+    <span class="age-value" id="ageValue">0 лет</span>
+  </div>
+  <div class="controls">
+    <button id="btnStomach" title="Желудок Claw'd">Желудок</button>
+  </div>
+  <div id="critical" class="critical hidden">
+    <div>&#9888; КРИТИЧЕСКИЙ ГОЛОД</div>
+    <div id="criticalTime">Кормите Claw'd до сброса контекста: <span id="criticalTimeVal">30:00</span></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

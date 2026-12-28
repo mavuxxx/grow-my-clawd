@@ -25,13 +25,16 @@
     "files": [
       "main.js",
       "preload.js",
+      "preload-click.js",
       "renderer/**"
     ],
     "win": {
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "nsis": {
@@ -50,5 +53,8 @@
         "repo": "grow-my-clawd"
       }
     ]
+  },
+  "allowScripts": {
+    "electron@35.7.5": true
   }
 }
