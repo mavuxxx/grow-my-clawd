@@ -9,33 +9,57 @@
 <body>
 <div id="drop-hint">Перетащите файл на Claw'd, чтобы покормить</div>
 
-<!-- ------------ питомец Claw'd ------------ -->
+<!-- ------------ питомец Claw'd (пиксель-арт, сетка 11x8) ------------ -->
 <div class="pet" id="pet">
-  <div class="face" id="face">
-    <div class="eye eye-l" id="eyeL"><div class="pupil"></div></div>
-    <div class="eye eye-r" id="eyeR"><div class="pupil"></div></div>
-    <div class="blush blush-l"></div>
-    <div class="blush blush-r"></div>
-    <div class="mouth" id="mouth">
-      <div class="lip lip-top"></div>
-      <div class="lip lip-bottom"></div>
-      <div class="tongue" id="tongue"></div>
-    </div>
-  </div>
-  <div class="claw claw-l" id="clawL"></div>
-  <div class="body">
-    <div class="seg seg-1"></div>
-    <div class="seg seg-2"></div>
-    <div class="seg seg-3"></div>
-  </div>
-  <div class="claw claw-r" id="clawR"></div>
-  <div class="legs">
-    <div class="leg leg-l"></div>
-    <div class="leg leg-r"></div>
-  </div>
-  <div class="tail"></div>
-  <div class="zzz" id="zzz"><div class="z z1">Z</div><div class="z z2">z</div><div class="z z3">z</div></div>
-  <div class="accessories" id="accessories"></div>
+  <svg class="pet-svg" viewBox="0 0 11 8" preserveAspectRatio="none">
+    <defs>
+      <style>
+        .p { fill: #D97757; }
+        .p.dark { fill: #B0532C; }
+        .eye { fill: #111; }
+        .mouth-closed { fill: #3D2B1F; display: block; }
+        .mouth-open { fill: #3D2B1F; display: none; }
+        .zz { fill: #E0E0E0; }
+      </style>
+    </defs>
+    <!-- тело: терракотово-оранжевый прямоугольник -->
+    <g class="body">
+      <rect x="3" y="0" width="1" height="1" class="p"/>
+      <rect x="2" y="1" width="5" height="1" class="p"/>
+      <rect x="2" y="2" width="5" height="1" class="p"/>
+      <rect x="2" y="3" width="5" height="1" class="p"/>
+      <rect x="2" y="4" width="5" height="1" class="p"/>
+      <rect x="2" y="5" width="5" height="1" class="p"/>
+    </g>
+    <!-- две чёрные вертикальные прорези-глаза в верхней части тела -->
+    <g class="eyes">
+      <rect x="3" y="2" width="1" height="2" class="eye eye-slit"/>
+      <rect x="3" y="2" width="1" height="1" class="eye eye-dash" style="display:none"/>
+      <rect x="5" y="2" width="1" height="2" class="eye eye-slit"/>
+      <rect x="5" y="2" width="1" height="1" class="eye eye-dash" style="display:none"/>
+    </g>
+    <!-- два коротких пиксельных выступа-ручки по бокам -->
+    <rect x="1" y="4" width="1" height="2" class="p dark"/>
+    <rect x="8" y="4" width="1" height="2" class="p dark"/>
+    <!-- четыре короткие пиксельные ножки снизу -->
+    <g class="leg-l">
+      <rect x="3" y="6" width="1" height="1" class="p dark" id="legL1"/>
+      <rect x="4" y="6" width="1" height="1" class="p dark" id="legL2"/>
+    </g>
+    <g class="leg-r">
+      <rect x="6" y="6" width="1" height="1" class="p dark" id="legR1"/>
+      <rect x="7" y="6" width="1" height="1" class="p dark" id="legR2"/>
+    </g>
+    <!-- рот: закрыт по умолчанию, открыт при перетаскивании файла -->
+    <rect x="4" y="5" width="1" height="1" class="mouth mouth-closed"/>
+    <rect x="3" y="5" width="3" height="2" class="mouth mouth-open"/>
+    <!-- спящие буквы Z z z над питомцем -->
+    <g class="zzz" id="zzz" style="display:none">
+      <text x="4" y="-2" class="zz">Z</text>
+      <text x="5.4" y="-1" class="zz">z</text>
+      <text x="6.6" y="0" class="zz">z</text>
+    </g>
+  </svg>
   <div class="stroke-hint" id="strokeHint">+ погладил</div>
 </div>
 

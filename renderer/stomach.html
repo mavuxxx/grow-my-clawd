@@ -10,7 +10,7 @@ html, body { margin: 0; padding: 0; width: 100vw; height: 100vh;
   background: #161616; color: #eee; font-family: 'Segoe UI', Tahoma, sans-serif;
   overflow: hidden; }
 body { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
-h2 { margin: 0; font-size: 22px; color: #ffd47a; text-shadow: 0 0 8px rgba(0,0,0,0.6); }
+h2 { margin: 0; font-size: 22px; color: #ffd47a; text-shadow: 0 0 8px rgba(0,0,0,0.6); position: relative; }
 #list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .entry { border: 1px solid #444; border-radius: 10px; padding: 10px 12px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -26,16 +26,40 @@ button:hover { background: #f18c5c; }
 button:active { transform: translateY(1px); }
 .btn-digest { background: #8a4b4b; }
 .btn-digest:hover { background: #a65a5a; }
-.hint { font-size: 12px; color: #bbb; display: flex; gap: 14px; }
+
+.btn-close {
+  position: absolute; top: 10px; right: 14px;
+  background: transparent; border: none; color: #aaa; font-size: 20px;
+  font-weight: 700; line-height: 1; cursor: pointer; padding: 0 6px;
+}
+.btn-close:hover { color: #ff5f5f; }
+
+.backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px); z-index: 50;
+}
+.card {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 620px; max-width: 92vw; max-height: 90vh;
+  background: #1a1a1a; border: 1px solid #444; border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6); z-index: 60;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 24px; display: flex; flex-direction: column; gap: 14px;
+}
+#list { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.hint { font-size: 13px; color: #bbb; display: flex; gap: 14px; }
 .empty { color: #888; text-align: center; margin-top: 30px; font-style: italic; }
 </style>
 </head>
 <body>
-<h2>&#127837; Желудок Claw'd</h2>
-<div id="list">загружается…</div>
-<div class="hint">
-  <span>Возраст Claw'd: <b id="age">—</b></span>
-  <span>Сытость: <b id="fullness">—</b></span>
+<h2>&#127837; Желудок Claw'd <button id="btnClose" class="btn-close">✕</button></h2>
+<div id="backdrop" class="backdrop"></div>
+<div id="card" class="card">
+  <div id="list">загружается…</div>
+  <div class="hint">
+    <span>Возраст Claw'd: <b id="age">—</b></span>
+    <span>Сытость: <b id="fullness">—</b></span>
+  </div>
 </div>
 <script src="stomach.js"></script>
 </body>

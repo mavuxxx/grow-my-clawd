@@ -2,6 +2,29 @@ const API = window.electronAPI
 const list = document.getElementById('list')
 const ageEl = document.getElementById('age')
 const fullEl = document.getElementById('fullness')
+const btnClose = document.getElementById('btnClose')
+const card = document.getElementById('card')
+const backdrop = document.getElementById('backdrop')
+
+function closeWindow() {
+  try { window.close() } catch (e) { /* ignore */ }
+}
+
+// кнопка закрытия ✕
+btnClose.addEventListener('click', (e) => {
+  e.preventDefault()
+  e.stopPropagation()
+  closeWindow()
+})
+
+// клик мимо карточки — закрываем окно
+backdrop.addEventListener('click', closeWindow)
+card.addEventListener('click', (e) => e.stopPropagation())
+
+// Escape — закрываем окно
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeWindow()
+})
 
 function fmtSize(bytes) {
   if (bytes < 1024) return bytes + ' Б'

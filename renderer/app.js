@@ -24,9 +24,28 @@ let dir = 1
 let speed = 1.0
 let flipped = false
 
-const PET_W = 200
+const PET_W = 220
 const PET_H = 160
 const PAD = 20
+
+let isHovering = false
+
+function setIgnoreMouse(ignore, options) {
+  if (isHovering && !ignore) return   // уже разрешены клики — не спамим IPC
+  if (!isHovering && ignore) return   // уже заблокированы — не спамим IPC
+  API.setIgnoreMouseEvents(ignore, options || { forward: true })
+}
+
+function enableClicks() {
+  if (isHovering) return
+  isHovering = true
+  setIgnoreMouse(false)
+}
+function disableClicks() {
+  if (!isHovering) return
+  isHovering = false
+  setIgnoreMouse(true, { forward: true })
+}
 
 function setVisualMode(name) {
   pet.className = 'pet ' + name + (flipped ? ' flipped' : '')
@@ -159,18 +178,27 @@ hudBtnHide.addEventListener('click', () => {
 
 // ---------------------------------------------------------------------------
 // Кормление файлами: drag & drop на питомца / любое место окна
+// dragenter/dragover на уровне window — разрешаем приём дропа, не забивая
+// главный процесс лишними вызовами (класс drop-over добавляется один раз).
 // ---------------------------------------------------------------------------
-window.addEventListener('dragover', (e) => {
-  e.preventDefault()
-  document.body.classList.add('drop-ready')
-})
-window.addEventListener('dragleave', (e) => {
-  e.preventDefault()
-  document.body.classList.remove('drop-ready')
-})
+let isDragging = false
+function markDropReady() {
+  if (isDragging) return
+  isDragging = true
+  document.body.classList.add('drop-ready', 'drop-over')
+}
+function clearDropReady() {
+  if (!isDragging) return
+  isDragging = false
+  document.body.classList.remove('drop-ready', 'drop-over')
+}
+
+window.addEventListener('dragenter', (e) => { e.preventDefault(); markDropReady() })
+window.addEventListener('dragover', (e) => { e.preventDefault(); markDropReady() })
+window.addEventListener('dragleave', (e) => { e.preventDefault(); clearDropReady() })
 window.addEventListener('drop', async (e) => {
   e.preventDefault()
-  document.body.classList.remove('drop-ready')
+  clearDropReady()
   const items = Array.from(e.dataTransfer.items).filter((it) => it.kind === 'file')
   for (const item of items) {
     const file = item.getAsFile()

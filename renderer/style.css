@@ -21,11 +21,11 @@ body { cursor: default; }
 }
 body.drop-ready #drop-hint { opacity: 1; }
 
-/* ------------------------------------------------- питомец Claw'd (целый спрайт, не обрезан) */
+/* ------------------------------------------------- питомец Claw'd (пиксель-арт 11x8, не обрезан) */
 .pet {
   position: absolute;
-  bottom: 40px; left: 20px;
-  width: 200px; height: 160px;
+  bottom: 30px; left: 20px;
+  width: 220px; height: 160px;
   filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
   transition: transform 0.15s linear;
   transform-origin: bottom center;
@@ -35,97 +35,54 @@ body.drop-ready #drop-hint { opacity: 1; }
 /* рост питомца с возрастом (задаётся JS) */
 .pet.grown { transform: scale(1); }
 
-.face {
-  position: absolute; top: 12px; left: 30px; right: 30px; height: 60px;
-  display: flex; align-items: center; justify-content: center; gap: 18px;
-}
-.eye {
-  position: relative; width: 20px; height: 20px; border-radius: 50%;
-  background: #2b2b2b; border: 2px solid #4a1a0c;
-}
-.pupil {
-  position: absolute; top: 6px; left: 7px; width: 8px; height: 8px;
-  border-radius: 50%; background: #ffd47a;
-}
-.eye.sleep .pupil { display: none; }
-.blush {
-  position: absolute; width: 18px; height: 12px; border-radius: 50%;
-  background: rgba(255, 140, 90, 0.6); opacity: 0; transition: opacity 0.2s;
-}
-.blush-l { top: 42px; left: 6px; }
-.blush-r { top: 42px; right: 6px; }
-.happy .blush { opacity: 1; }
-
-.mouth {
-  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-  width: 32px; height: 16px; border-radius: 14px 14px 10px 10px;
-  background: #7a2e10; border: 2px solid #4a1a0c;
-  overflow: hidden; transition: height 0.25s, bottom 0.25s;
-}
-.lip-top { position: absolute; top: -4px; left: 3px; right: 3px; height: 8px;
-  background: #c46a3e; border-radius: 10px 10px 0 0; }
-.lip-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 12px;
-  background: #7a2e10; border-radius: 0 0 12px 12px; }
-.tongue {
-  position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
-  width: 12px; height: 0; background: #ff6b6b; border-radius: 6px;
-  transition: height 0.2s;
-}
-.mouth.open { height: 28px; bottom: 6px; }
-.mouth.open .tongue { height: 14px; }
-
-.claw {
-  position: absolute; width: 34px; height: 24px; border-radius: 8px;
-  background: #e87a4e; border: 2px solid #b0532c;
-}
-.claw-l { top: 56px; left: -8px; transform: rotate(-22deg); }
-.claw-r { top: 56px; right: -8px; transform: rotate(22deg); }
-
-.body { position: absolute; top: 68px; left: 34px; right: 34px; height: 40px; }
-.seg {
-  position: absolute; border-radius: 14px; background: #d95f3a; border: 2px solid #b0532c;
-}
-.seg-1 { left: 0; right: 0; top: 0; height: 30px; }
-.seg-2 { left: 6px; right: 6px; top: 14px; height: 22px; }
-.seg-3 { left: 14px; right: 14px; top: 28px; height: 10px; }
-
-.leg { position: absolute; bottom: -8px; width: 16px; height: 18px;
-  background: #b0532c; border-radius: 6px 6px 3px 3px; }
-.leg-l { left: 24px; }
-.leg-r { right: 24px; }
-
-.walk .leg-l { animation: legL 0.45s infinite alternate; }
-.walk .leg-r { animation: legR 0.45s infinite alternate; }
-@keyframes legL { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(6px) rotate(6deg); } }
-@keyframes legR { from { transform: translateY(0) rotate(4deg); } to { transform: translateY(6px) rotate(-6deg); } }
-
-.tail {
-  position: absolute; top: 40px; right: -18px; width: 28px; height: 32px;
-  background: #d95f3a; border: 2px solid #b0532c; border-radius: 16px 3px 3px 16px;
-  transform: rotate(-10deg); transform-origin: left center;
+.pet-svg {
+  width: 100%; height: 100%;
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
 }
 
-/* -------------------------------- состояния питомца */
-.sleep .eye .pupil { display: none; }
-.sleep .mouth { height: 10px; bottom: 16px; border-radius: 10px; }
-.sleep .mouth .tongue { display: none; }
-.yawning .mouth { height: 34px; bottom: 2px; }
-.yawning .mouth .tongue { height: 18px; }
+/* спящие глаза — чёрточки вместо прорезей */
+.sleep .eye-slit { display: none; }
+.sleep .eye-dash { display: block; }
+/* рот закрыт по умолчанию; открыт при перетаскивании файла */
+body.drop-over .mouth-closed { display: none; }
+body.drop-over .mouth-open { display: block; }
+/* буквы Z z z летят над спящим питомцем */
+.sleep .zzz { display: block; }
 
-.zzz {
-  position: absolute; top: -34px; left: 56px; display: none; gap: 5px;
-  font-family: 'Georgia', serif; font-weight: 700; color: #d9d9d9;
-  text-shadow: 0 0 10px rgba(217, 217, 217, 0.9);
+/* ножки перебираются при ходьбе */
+.walk .leg-l { animation: legWalk 0.4s infinite alternate; }
+.walk .leg-r { animation: legWalk 0.4s infinite alternate 0.2s; }
+@keyframes legWalk {
+  from { transform: translateY(0); }
+  to { transform: translateY(4px); }
 }
-.sleep .zzz { display: flex; }
-.z { font-size: 24px; opacity: 0; }
-.z1 { animation: zFloat 1.8s infinite ease-in; }
-.z2 { animation: zFloat 1.8s infinite 0.6s ease-in; }
-.z3 { animation: zFloat 1.8s infinite 1.2s ease-in; }
+
+/* питомец переворачивается при смене направления */
+.flipped { transform: scaleX(-1); }
+
+.stroke-hint {
+  position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
+  font-size: 13px; color: #ffd47a; font-weight: 800;
+  opacity: 0; pointer-events: none; white-space: nowrap;
+  text-shadow: 0 0 8px rgba(0,0,0,0.8);
+}
+.happy .stroke-hint { opacity: 1; animation: popHint 1.2s ease-in forwards; }
+@keyframes popHint { 0% { opacity: 0; transform: translateX(-50%) translateY(4px); }
+  40% { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(4px); }
+}
+
+/* Z z z анимация полёта вверх над спящим питомцем */
+.zzz { display: none; gap: 6px; }
+.zzz .zz { font-size: 26px; font-family: 'Georgia', serif; font-weight: 800; opacity: 0; }
+.zzz .zz1 { animation: zFloat 1.6s infinite ease-in; }
+.zzz .zz2 { animation: zFloat 1.6s infinite 0.55s ease-in; }
+.zzz .zz3 { animation: zFloat 1.6s infinite 1.1s ease-in; }
 @keyframes zFloat {
   0% { transform: translateY(0) scale(1); opacity: 0; }
   40% { opacity: 1; }
-  100% { transform: translateY(-28px) scale(1.2); opacity: 0; }
+  100% { transform: translateY(-30px) scale(1.25); opacity: 0; }
 }
 
 .stroke-hint {
@@ -166,7 +123,7 @@ body.drop-ready #drop-hint { opacity: 1; }
 .hud-widget.visible { display: block; opacity: 1; }
 
 .hud-title {
-  font-size: 16px; font-weight: 800; color: #ffd47a;
+  font-size: 18px; font-weight: 800; color: #ffd47a;
   margin: 0 0 10px 0; text-shadow: 0 0 8px rgba(0,0,0,0.6);
   text-align: center;
 }
@@ -175,10 +132,10 @@ body.drop-ready #drop-hint { opacity: 1; }
   display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
 }
 .hud-label {
-  font-size: 11px; font-weight: 700; color: #e8e8e8;
+  font-size: 13px; font-weight: 800; color: #e8e8e8;
   text-transform: uppercase; letter-spacing: 0.6px;
   text-shadow: 0 0 6px rgba(0,0,0,0.8);
-  width: 56px; flex-shrink: 0;
+  width: 72px; flex-shrink: 0;
 }
 .hud-bar {
   flex: 1; height: 10px; border-radius: 6px;
@@ -192,9 +149,9 @@ body.drop-ready #drop-hint { opacity: 1; }
 .hud-fill.low { background: #ffb347; }
 .hud-fill.critical { background: #ff5f5f; }
 .hud-value {
-  font-size: 13px; font-weight: 800; color: #ffd47a;
+  font-size: 15px; font-weight: 800; color: #ffd47a;
   text-shadow: 0 0 6px rgba(0,0,0,0.8);
-  min-width: 40px; text-align: right;
+  min-width: 52px; text-align: right;
 }
 
 .hud-actions {
@@ -202,7 +159,7 @@ body.drop-ready #drop-hint { opacity: 1; }
   border-top: 1px solid rgba(255,255,255,0.15);
 }
 .hud-actions button {
-  flex: 1; padding: 6px 10px; font-size: 11.5px; font-weight: 700;
+  flex: 1; padding: 8px 12px; font-size: 13px; font-weight: 800;
   border-radius: 8px;
   border: 1px solid rgba(255,255,255,0.35);
   background: rgba(233, 122, 78, 0.9);
