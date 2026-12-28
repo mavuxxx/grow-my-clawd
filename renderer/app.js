@@ -1,12 +1,6 @@
 const pet = document.getElementById('pet')
 const face = document.getElementById('face')
-const fill = document.getElementById('fill')
-const fullnessValue = document.getElementById('fullnessValue')
-const ageValue = document.getElementById('ageValue')
 const accessoriesEl = document.getElementById('accessories')
-const btnStomach = document.getElementById('btnStomach')
-const critical = document.getElementById('critical')
-const criticalTimeVal = document.getElementById('criticalTimeVal')
 
 const API = window.electronAPI
 if (!API) {
@@ -30,7 +24,6 @@ function setVisualMode(name) {
   pet.className = 'pet ' + name + (flipped ? ' flipped' : '')
 }
 
-// движение только в режиме ходьбы
 function updateMovement() {
   if (!state) return
   const p = state.pet
@@ -41,14 +34,25 @@ function updateMovement() {
     else if (x >= maxX) { x = maxX; dir = -1; flipped = true }
   }
   pet.style.left = Math.round(x) + 'px'
+
+  const scale = 1 + Math.min(Math.max(0, p.ageYears), 6) * 0.055
+  pet.style.transform = (flipped ? 'scaleX(-1) ' : '') + 'scale(' + scale + ')'
   setVisualMode(p.mode)
 
-  // охватник клика поверх спрайта (координаты экрана)
-  const spriteX = Math.round(x + 30)
-  const spriteY = Math.round(window.innerHeight - PET_H + 8)
-  API.setInteractionBounds({ x: spriteX, y: spriteY, w: 90, h: 94 })
+  // охватник клика поверх спрайта (координаты экрана); шлём только при изменении
+  const bounds = {
+    x: Math.round(x + 30),
+    y: Math.round(window.innerHeight - PET_H + 8),
+    w: 90,
+    h: 94
+  }
+  if (!updateMovement.lastBounds ||
+      updateMovement.lastBounds.x !== bounds.x ||
+      updateMovement.lastBounds.y !== bounds.y) {
+    updateMovement.lastBounds = bounds
+    API.setInteractionBounds(bounds)
+  }
 
-  // сохраняем направление в общем состоянии
   if (p.flipped !== flipped) {
     p.flipped = flipped
     API.saveState(state)
@@ -62,39 +66,20 @@ function animate() {
 requestAnimationFrame(animate)
 
 // ---------------------------------------------------------------------------
-// Отрисовка состояния из state.json
+// Отрисовка питомца из state.json (без HUD — тот в отдельном окне)
 // ---------------------------------------------------------------------------
-function render(st) {
+function renderPet(st) {
   state = st
   const p = st.pet
-  const f = Math.round(clamp(p.fullness, 0, 100))
-  fill.style.width = f + '%'
-  fill.className = 'fill' + (f <= 25 ? ' critical' : f <= 45 ? ' low' : '')
-  fullnessValue.textContent = f + '%'
 
-  const y = Math.max(0, p.ageYears)
-  ageValue.textContent = y.toFixed(1) + ' лет'
-
-  const scale = 1 + Math.min(y, 6) * 0.055
-  pet.style.transform = (flipped ? 'scaleX(-1) ' : '') + 'scale(' + scale + ')'
+  if (p.critical) pet.classList.add('critical')
+  else pet.classList.remove('critical')
 
   accessoriesEl.innerHTML = (p.accessories || []).map((a) => {
     const emoji = { 'badge-1y': '🎓', 'badge-2y': '👑', 'badge-3y': '🦾' }[a] || '✨'
     return `<span class="accessory" title="${a}">${emoji}</span>`
   }).join('')
-
-  if (p.critical) {
-    critical.classList.remove('hidden')
-    const remaining = Math.max(0, p.critical.deadline - Date.now())
-    const m = Math.floor(remaining / 60000)
-    const s = Math.floor((remaining % 60000) / 1000)
-    criticalTimeVal.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0')
-  } else {
-    critical.classList.add('hidden')
-  }
 }
-
-function clamp(v, mn, mx) { return Math.min(mx, Math.max(mn, v)) }
 
 // ---------------------------------------------------------------------------
 // Клики / поглаживания по сплайту (приходят из окна-охватника)
@@ -108,7 +93,7 @@ API.onPetInteraction((action) => {
     pet.classList.remove('happy')
     void pet.offsetWidth
     pet.classList.add('happy')
-    API.sendAction(action.type) // основной процесс сделает режим "happy" на 2 сек
+    API.sendAction(action.type)
   }
 })
 
@@ -117,9 +102,6 @@ pet.addEventListener('contextmenu', (e) => {
   e.preventDefault()
   API.openStomach()
 })
-
-// кнопка желудка
-btnStomach.addEventListener('click', () => API.openStomach())
 
 // ---------------------------------------------------------------------------
 // Кормление файлами: drag & drop на питомца
@@ -151,8 +133,8 @@ window.addEventListener('drop', async (e) => {
 })
 
 // ---------------------------------------------------------------------------
-// Подписка на состояние
+// Подписка на состояние (только визуальная часть питомца)
 // ---------------------------------------------------------------------------
 API.onStateUpdate((st) => {
-  render(st)
+  renderPet(st)
 })

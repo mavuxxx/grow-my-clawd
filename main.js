@@ -188,6 +188,7 @@ function formatSize(bytes) {
 // ---------------------------------------------------------------------------
 let petWin = null
 let clickWin = null   // ловит клики по спрайту (главное окно сквозное)
+let hudWin = null     // интерактивный HUD (сытость, возраст, кнопка меню)
 let stomachWin = null
 
 function createPetWindow() {
@@ -245,6 +246,32 @@ function setClickWindowBounds(bounds) {
   clickWin.setBounds(bounds)
 }
 
+function createHUDWindow() {
+  if (hudWin && !hudWin.isDestroyed()) {
+    hudWin.focus()
+    return hudWin
+  }
+  const { width: screenW, height: screenH } = screen.getPrimaryDisplay().workAreaSize
+  hudWin = new BrowserWindow({
+    width: 300,
+    height: 210,
+    x: Math.max(0, screenW - 320),
+    y: Math.max(0, screenH - 230),
+    transparent: true,
+    frameless: true,
+    alwaysOnTop: true,
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  })
+  hudWin.loadFile(path.join(__dirname, 'renderer/hud.html'))
+  hudWin.on('closed', () => { hudWin = null })
+  return hudWin
+}
+
 function createStomachWindow() {
   if (stomachWin && !stomachWin.isDestroyed()) {
     stomachWin.focus()
@@ -274,6 +301,7 @@ function createStomachWindow() {
 function broadcast(st) {
   const payload = JSON.parse(JSON.stringify(st))
   if (petWin && !petWin.isDestroyed()) petWin.webContents.send('state-update', payload)
+  if (hudWin && !hudWin.isDestroyed()) hudWin.webContents.send('state-update', payload)
   if (stomachWin && !stomachWin.isDestroyed()) stomachWin.webContents.send('state-update', payload)
 }
 
@@ -457,6 +485,7 @@ function startTicker() {
 app.whenReady().then(() => {
   createPetWindow()
   createClickWindow()
+  createHUDWindow()
   startTicker()
 })
 
@@ -468,5 +497,6 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) {
     createPetWindow()
     createClickWindow()
+    createHUDWindow()
   }
 })
