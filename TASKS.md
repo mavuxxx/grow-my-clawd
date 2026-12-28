@@ -9,4 +9,4 @@
 - [x] Задача 5: Желудок Claw'd (ПКМ/кнопка меню, список файлов, кнопки «Достать и вернуть» и «Переварить навсегда»)
 - [x] Задача 6: Таймеры жизни и хардкор-режим (возраст: 1 год = 12 ч, голод: 100%→0% за 6 ч, критический голод 30 мин, Game Over с возвратом файлов и сбросом)
 - [x] Задача 7: Документация CLAUDE.md/TASKS.md/REVIEW.md + CI .github/workflows/release-win.yml
-- [ ] Задача 8: Сборка NSIS (выбор папки установки), репозиторий mavuxxx/grow-my-clawd на GitHub, push, команда /project в bot/tg_bridge.py
+- [x] Задача 8: Сборка NSIS (выбор папки установки), репозиторий mavuxxx/grow-my-clawd на GitHub, push, команда /project в bot/tg_bridge.py
