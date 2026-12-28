@@ -32,19 +32,16 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
-      ],
-      "nsis": {
-        "oneClick": false,
-        "allowToChangeInstallationDirectory": true,
-        "createDesktopShortcut": true,
-        "createMenuShortcuts": false,
-        "shortcutName": "Grow My Clawd",
-        "perMachine": false
-      }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Grow My Clawd",
+      "perMachine": false
     },
     "publish": [
       {
@@ -53,8 +50,5 @@
         "repo": "grow-my-clawd"
       }
     ]
-  },
-  "allowScripts": {
-    "electron@35.7.5": true
   }
 }
