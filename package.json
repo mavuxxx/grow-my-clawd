@@ -1,0 +1,54 @@
+{
+  "name": "grow-my-clawd",
+  "productName": "Grow My Clawd",
+  "version": "0.1.0",
+  "description": "Десктопный тамагочи Claw'd для Windows на Electron. Питомец живёт на нижней границе экрана, ест файлы и стареет с пользователем.",
+  "author": "mavuxxx",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "set NODE_ENV=development&& electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.mavuxxx.growmyclawd",
+    "productName": "Grow My Clawd",
+    "copyright": "Copyright © 2026 mavuxxx",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "nsis": {
+        "oneClick": false,
+        "allowToChangeInstallationDirectory": true,
+        "createDesktopShortcut": true,
+        "createMenuShortcuts": false,
+        "shortcutName": "Grow My Clawd",
+        "perMachine": false
+      }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mavuxxx",
+        "repo": "grow-my-clawd"
+      }
+    ]
+  }
+}
